@@ -12,7 +12,7 @@ Gun :: struct{
 set_gun_pos_for_player :: proc(p: Player, gun: ^Gun) {
     offset := [2]f32{41,20}
     gun.pos      = local_to_world(p.transform, offset)
-    // gun.rotation = p.rotation
+    gun.rotation = p.rotation
 }
 
 gun_input :: proc(gun: ^Gun,keys: [^]bool){
@@ -29,9 +29,6 @@ Ammo :: struct{
 shoot :: proc(gun: Gun, ammo_list : ^[dynamic]Ammo, world: World){
 	if gun.should_shoot{
 		ammo := create_ammo(gun, world)
-		mouse := get_mouse_pos()
-		d := mouse - ammo.pos                  // can be negative in x and y
-		ammo.dir = linalg.normalize0(d)
 		append(ammo_list, ammo)
 	}
 	for &ammo, id in ammo_list{
@@ -44,6 +41,8 @@ create_ammo :: proc(gun: Gun, world: World) -> Ammo{
 	ammo:= Ammo{
 		texture = AMMO_TEXTURE,
 		pos = gun.pos,
+		rotation = gun.rotation,
+		dir = forward(gun.transform),
 		size = 5.0,
 		speed = 200.0,
 	}
