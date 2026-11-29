@@ -3,6 +3,8 @@ package main
 import SDL "vendor:sdl3"
 import rand "core:math/rand"
 
+AMMO_TEXTURE : ^SDL.Texture
+
 main :: proc() {
 	world : World
 
@@ -10,12 +12,20 @@ main :: proc() {
     window := SDL.CreateWindow("Hello", 800, 600, {.RESIZABLE})
     world.renderer = SDL.CreateRenderer(window, nil)
 
+    AMMO_TEXTURE = load_tex("assets/player/bullet.png", world.renderer)
+
     player:= Player{
         texture = load_tex("assets/player/idle.png", world.renderer),
         size = 100.0,
         pos = {100,100},
         speed = 250.0,
     }
+
+    gun:= Gun{
+        pos = player.pos
+    }
+
+    ammo_list : [dynamic]Ammo
 
     last := SDL.GetTicksNS()
 
@@ -32,6 +42,8 @@ main :: proc() {
         world.dt = min(dt, 0.05) //calculating delta
 
         world.key_events = SDL.GetKeyboardState(nil)
+        set_gun_pos_for_player(player, &gun)
+        gun_input(&gun, world.key_events)
         // input(keys, &rect)
 
         SDL.SetRenderDrawColor(world.renderer, 10, 50, 80, 255)
@@ -39,6 +51,7 @@ main :: proc() {
 
         //player update
         player_update(&world, &player)
+        shoot(gun, &ammo_list, world)
 
         SDL.RenderPresent(world.renderer)
     }
@@ -51,10 +64,3 @@ randomize_color :: proc(rc: ^[3]u8){
 
 	rc^ = {r,g,b}
 }
-
-// input :: proc(keys: [^]bool, rect: ^SDL.FRect) {
-//     if keys[int(SDL.Scancode.W)] { rect.y -= 1 }
-//     if keys[int(SDL.Scancode.S)] { rect.y += 1 }
-//     if keys[int(SDL.Scancode.A)] { rect.x -= 1 }
-//     if keys[int(SDL.Scancode.D)] { rect.x += 1 }
-// }

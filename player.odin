@@ -6,7 +6,7 @@ import fmt "core:fmt"
 Player :: struct{
 	using mov: Movement,
 	using tex: Tex,
-	pos: [2]f32,
+	using transform : Transform,
 }
 
 player_input :: proc(keys: [^]bool, p: ^Player){
@@ -27,6 +27,7 @@ player_draw :: proc(p: Player, renderer : ^SDL.Renderer){
 player_update :: proc(world: ^World, p: ^Player){
 	player_input(world.key_events, p)
 	update_movement(&p.pos, &p.mov, world.dt)
+	look_at(&p.transform,get_mouse_pos())
 	// player_draw(p^, r)
-	draw_tex(p.pos, track_mouse(), &p.tex, world.renderer)
+	draw_tex(p.pos, p.rotation, &p.tex, world.renderer)
 }

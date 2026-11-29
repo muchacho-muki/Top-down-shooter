@@ -8,7 +8,7 @@ World :: struct{
 	dt: f32,
 }
 
-track_mouse :: proc() -> [2]f32{
+get_mouse_pos :: proc() -> [2]f32{
 	mouse_x, mouse_y : f32
 	_ = SDL.GetMouseState(&mouse_x, &mouse_y)
 
