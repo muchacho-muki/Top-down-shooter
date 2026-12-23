@@ -1,3 +1,8 @@
 todo-
 
-code clean up then enemies and collisions
+wave count
+score
+player health
+
+
+add and death and restart later and we are finished
