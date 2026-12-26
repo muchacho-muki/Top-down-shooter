@@ -15,16 +15,30 @@ Fps_Count :: struct{
 
 main :: proc() {
 	world : World
+    world.game_state = .START
 
     fps_counter:= Fps_Count{}
 
     assert(SDL.Init({.VIDEO}))
     assert(ttf.Init())
-    window := SDL.CreateWindow("Hello", 800, 600, {.RESIZABLE})
+    window := SDL.CreateWindow("Hello", 800, 800, {.RESIZABLE})
     world.renderer = SDL.CreateRenderer(window, nil)
+    world.renderer_color = {0,0,0,255}
+
+    start_screen:= Tex{
+        texture = load_tex("assets/billboards/startscreen.png", world.renderer),
+        tex_size = {800,800}
+    }
+
+    end_screen : EndScreen
 
     AMMO_TEXTURE = load_tex("assets/player/bullet.png", world.renderer)
     load_zombie_textures(world.renderer)
+
+    health_texture := Tex{
+        texture = load_tex("assets/player/health.png", world.renderer),
+        tex_size = {23,16} * 1.5
+    }
 
     level_waves := Waves{
         current_level = 0,
@@ -34,7 +48,7 @@ main :: proc() {
     world.player = Player{
         texture = load_tex("assets/player/idle.png", world.renderer),
         tex_size = {100,100},
-        pos = {100,100},
+        pos = {400,400 },
         speed = 250.0,
         coll_radius = 30,
         entity_health = 100,
@@ -44,11 +58,12 @@ main :: proc() {
         pos = world.player.pos
     }
 
-    waves_text : Wave_text
+    ui: UI
 
     last := SDL.GetTicksNS()
 
-    font = ttf.OpenFont("assets/fonts/ArchivoBlack-Regular.ttf", 24)
+    //ArchivoBlack-Regular.ttf
+    font = ttf.OpenFont("assets/fonts/for-game.ttf", 24)
     assert(font != nil, string(SDL.GetError()))
 
     running := true
@@ -65,26 +80,50 @@ main :: proc() {
 
         world.key_events = SDL.GetKeyboardState(nil)
 
-        waves_muhahaha(&world, &level_waves)
+        w, h: i32
+        SDL.GetCurrentRenderOutputSize(world.renderer, &w, &h)
+        world.screen = {f32(w), f32(h)}
 
-        set_gun_pos_for_player(world.player, &gun)
-        gun_input(&gun, world.key_events)
-        shoot(&gun,&world.ammo_list, world)
-        ammo_collision_all(&world.ammo_list, &world.zombie_list)
-        zombie_attack(world.zombie_list, &world.player, world)
-
-        decide_all(&world)
-        move_all(&world)
-
-        SDL.SetRenderDrawColor(world.renderer, 10, 50, 80, 255)
+        SDL.SetRenderDrawColor(world.renderer, world.renderer_color[0], world.renderer_color[1], world.renderer_color[2], world.renderer_color[3],)
         SDL.RenderClear(world.renderer)
 
-        draw_all(&world)
-        // draw_all_boxes(&world)
+        switch world.game_state{
+            case .START: {
+                world.renderer_color = {0,0,0,255}
+                if world.key_events[int(SDL.Scancode.RETURN)] { world.game_state = .RUNNING};
+                draw_tex({world.screen.x /2 , world.screen.y /2 }, 0.0, &start_screen, world.renderer)
+            }
 
-        SDL.SetRenderDrawColor(world.renderer, 255, 255, 255, 255)
-        SDL.RenderDebugText(world.renderer, 10, 10, fmt.ctprintf("FPS: %d", get_fps(&fps_counter, world.dt)))
-        display_wave_count(&waves_text ,level_waves, world)
+            case .RUNNING : {
+                world.renderer_color = {10,20,30,255}
+                if world.player.entity_health <= 0 {world.game_state = .END}
+                waves_muhahaha(&world, &level_waves)
+
+                set_gun_pos_for_player(world.player, &gun)
+                gun_input(&gun)
+                shoot(&gun,&world.ammo_list, world)
+                ammo_collision_all(&world)
+                zombie_attack(world.zombie_list, &world.player, world)
+
+                decide_all(&world)
+                move_all(&world)
+
+                //draw running loop------------------------------------------------------------------------------
+                SDL.SetRenderDrawColor(world.renderer, 255, 255, 255, 255)
+                SDL.RenderDebugText(world.renderer, 10, 10, fmt.ctprintf("FPS: ", get_fps(&fps_counter, world.dt)))
+                display_wave_count(&ui,level_waves, world)
+                display_health(&health_texture, world)
+
+                draw_all(&world)
+            }
+
+            case .END: {
+                world.renderer_color = {50,60,57,255}
+                init_end_screen(&end_screen, level_waves, world)
+                draw_end_screen(&end_screen, world)
+                if world.key_events[int(SDL.Scancode.RETURN)] { world_reset(&world, &level_waves, &end_screen); world.game_state = .RUNNING};
+                }
+            }
 
         SDL.RenderPresent(world.renderer)
         free_all(context.temp_allocator)

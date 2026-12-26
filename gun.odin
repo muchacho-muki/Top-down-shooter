@@ -18,9 +18,9 @@ set_gun_pos_for_player :: proc(p: Player, gun: ^Gun) {
     gun.rotation = p.rotation
 }
 
-gun_input :: proc(gun: ^Gun,keys: [^]bool){
-	gun.should_shoot = false
-	if keys[int(SDL.Scancode.SPACE)] { gun.should_shoot = true }
+gun_input :: proc(gun: ^Gun) {
+	buttons := SDL.GetMouseState(nil, nil)
+	gun.should_shoot = .LEFT in buttons
 }
 
 Ammo :: struct{
@@ -70,17 +70,18 @@ ammo_collision :: proc(ammo: Ammo, zombie: Zombie){
 	}
 }
 
-ammo_collision_all :: proc(ammo_list: ^[dynamic]Ammo, zombie_list: ^[dynamic]Zombie){
-	#reverse for ammo, ammo_id in ammo_list{
+ammo_collision_all :: proc(world : ^World){
+	#reverse for ammo, ammo_id in world.ammo_list{
 		ammo_shape := collision_shape(ammo.pos,0.0, ammo.collision)
-		for &zombie, zombie_id in zombie_list{
+		for &zombie, zombie_id in world.zombie_list{
 			zombie_shape:= collision_shape(zombie.pos, zombie.rotation, zombie.collision)
 
 			if check_collision(ammo_shape, zombie_shape){
-				unordered_remove(ammo_list, ammo_id)
+				unordered_remove(&world.ammo_list, ammo_id)
 				decrease_health(&zombie.entity_health, 20.0)
 				if zombie.entity_health <= 0{
-					unordered_remove(zombie_list, zombie_id)
+					unordered_remove(&world.zombie_list, zombie_id)
+					world.kills += 1
 				}
 				break
 			}

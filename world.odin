@@ -4,11 +4,29 @@ import SDL "vendor:sdl3"
 
 World :: struct{
 	renderer: ^SDL.Renderer,
+	renderer_color: [4]u8,
+	screen : [2]f32,
 	key_events: [^]bool,
 	dt: f32,
 	player: Player,
+	kills: int,
 	ammo_list: [dynamic]Ammo,
 	zombie_list: [dynamic]Zombie,
+	game_state: GameState,
+}
+
+world_reset :: proc(world: ^World, waves: ^Waves, end_screen : ^EndScreen){
+	clear(&world.zombie_list)
+	clear(&world.ammo_list)
+
+
+	world.player.pos = {world.screen.x / 2, world.screen.y / 2}
+	world.player.entity_health = 100.0
+	world.kills = 0
+	waves.current_level = 0
+
+
+	end_screen.initilized = false
 }
 
 get_mouse_pos :: proc() -> [2]f32{

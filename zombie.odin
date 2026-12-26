@@ -52,6 +52,7 @@ make_zombie :: proc(pos: [2]f32, type: int, renderer: ^SDL.Renderer) -> Zombie {
 			zombie.coll_radius = 20
 			zombie.coll_offset = {-15,0}
 			zombie.entity_health = 30
+			zombie.damage = 5.0
 		}
 
 		case .FAT: {
@@ -61,6 +62,7 @@ make_zombie :: proc(pos: [2]f32, type: int, renderer: ^SDL.Renderer) -> Zombie {
 			zombie.coll_radius = 40
 			zombie.coll_offset = {-10,0}
 			zombie.entity_health = 80
+			zombie.damage = 15.0
 		}
 
 		case .SKINNY: {
@@ -70,6 +72,7 @@ make_zombie :: proc(pos: [2]f32, type: int, renderer: ^SDL.Renderer) -> Zombie {
 			zombie.coll_radius = 20
 			zombie.coll_offset = {-20,0}
 			zombie.entity_health = 20
+			zombie.damage = 10.0
 		}
 	}
 	return zombie

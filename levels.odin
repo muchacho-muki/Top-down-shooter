@@ -16,7 +16,6 @@ waves_muhahaha :: proc(world : ^World, wave: ^Waves){
 		wave.wave_changed = true
 		wave.previous_level = wave.current_level
 		wave.current_level += 1
-		fmt.println(wave.current_level)
 		spawn_waves(wave, world, {800,500}, 1300)
 	}
 }
